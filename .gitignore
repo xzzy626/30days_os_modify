@@ -1,0 +1,16 @@
+# Visual Studio / IDE 缓存
+.vs/
+*.ipch
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.vsidx
+
+# 运行/调试产物
+qemu_os.log
+
+# 系统/编辑器杂项
+Thumbs.db
+.DS_Store
+Desktop.ini

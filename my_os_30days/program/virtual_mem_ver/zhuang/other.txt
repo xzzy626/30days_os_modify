@@ -1,0 +1,137 @@
+;设置页表，启动分页
+setup_paging:
+    
+    ; 清零页表区域（从0x310000开始）
+    mov edi, PAGE_TABLE_BASE
+    mov ecx, (4 * PAGE_SIZE) / 4  ; 清零4个页（16KB）
+    xor eax, eax
+    cld
+    rep stosd
+    
+    ; --------------------------------------------------
+    ; 1. 设置PDPT（页目录指针表）
+    ; --------------------------------------------------
+    mov edi, pdpt
+    
+    ; PDPT[0] -> 恒等映射页目录
+    mov eax, pd_identity
+    or eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi], eax
+    mov dword [edi+4], 0
+    
+    ; PDPT[3] -> 内核页目录（因为0xC0000000 >> 30 = 3）
+    mov eax, pd_kernel
+    or eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi + 3*8], eax
+    mov dword [edi + 3*8 + 4], 0
+    
+    ; --------------------------------------------------
+    ; 2. 设置恒等映射页目录（可选的，用于早期调试）
+    ; --------------------------------------------------
+    mov edi, pd_identity
+    
+    ; 设置16MB恒等映射（使用2MB大页简化）
+    mov ebx, 0  ; 物理地址从0开始
+    mov ecx, 8  ; 16MB / 2MB = 8个大页
+    
+setup_identity_loop:
+    mov eax, ebx
+    or eax, PAGE_PRESENT | PAGE_WRITE | PAGE_PS  ; 2MB大页
+    mov [edi], eax
+    mov dword [edi+4], 0
+    
+    add ebx, 0x200000  ; 下一个2MB页
+    add edi, 8         ; 下一个页目录项
+    loop setup_identity_loop
+    
+    ; --------------------------------------------------
+    ; 3. 设置内核页目录
+    ; --------------------------------------------------
+    mov edi, pd_kernel
+    
+    ; 我们需要映射16MB到0xC0000000
+    ; 0xC0000000 >> 21 = 0x600（页目录索引）
+    ; 但我们从页目录索引0开始设置，对应虚拟地址0xC0000000
+    
+    ; 设置8个页目录项（16MB）
+    mov ebx, 0  ; 物理地址从0开始
+    mov ecx, 8  ; 16MB / 2MB = 8个2MB大页
+    
+    ; 或者使用4KB页（更精细但复杂）
+    ; 这里我们使用2MB大页简化
+    
+    ; --------------------------------------------------
+    ; 4. 使用4KB页映射（更精细控制）
+    ; --------------------------------------------------
+    
+    ; 4.1 设置页目录项指向页表
+    mov esi, pt_kernel  ; 页表起始地址
+    mov ecx, 8          ; 8个页目录项（每个管理2MB，共16MB）
+    
+setup_pd_entries:
+    mov eax, esi
+    or eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi], eax
+    mov dword [edi+4], 0
+    
+    add esi, PAGE_SIZE  ; 下一个页表
+    add edi, 8          ; 下一个页目录项
+    loop setup_pd_entries
+    
+    ; --------------------------------------------------
+    ; 5. 填充内核页表（映射16MB物理内存到0xC0000000）
+    ; --------------------------------------------------
+    
+    ; 计算：16MB = 4096个4KB页
+    ; 需要8个页表，每个512个页表项
+    
+    mov edi, pt_kernel  ; 第一个页表
+    mov ebx, 0          ; 物理地址从0开始
+    mov ecx, 4096       ; 总共4096个页
+    
+fill_kernel_pt:
+    ; 设置页表项
+    mov eax, ebx
+    or eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi], eax
+    mov dword [edi+4], 0
+    
+    add ebx, PAGE_SIZE  ; 下一个物理页
+    add edi, 8          ; 下一个页表项
+    
+    ; 检查是否需要切换到下一个页表
+    test edi, 0xFFF     ; 检查是否4KB对齐（页表边界）
+    jnz continue_fill
+    
+    ; 如果edi是页表对齐的，检查是否完成
+    cmp ecx, 1
+    je fill_done
+    
+continue_fill:
+    loop fill_kernel_pt
+    
+fill_done:
+
+
+; ============================================
+; 启用PAE分页
+; ============================================
+enable_paging:
+    
+    ; 1. 启用PAE（物理地址扩展）
+    mov eax, cr4
+    or eax, (1 << 5)     ; CR4.PAE = 1
+    mov cr4, eax
+    
+    ; 2. 加载CR3（页目录指针表物理地址）
+    mov eax, PAGE_TABLE_BASE
+    mov cr3, eax
+    
+    ; 3. 启用分页
+    mov eax, cr0
+    or eax, (1 << 31)    ; CR0.PG = 1
+    mov cr0, eax
+    
+    ; 4. 刷新TLB（通过重新加载CR3）
+    mov eax, cr3
+    mov cr3, eax

@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>vm_func.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="virtual_mem_ver-虚拟地址实现详解">virtual_mem_ver 虚拟地址实现详解</h1>
+<blockquote>
+<p>本文剖析 <code>virtual_mem_ver</code> 如何用 <strong>PAE 三级页表</strong>为内核和每个应用建立虚拟地址空间。
+所有结论都标注了 <code>文件:行号</code>，可逐条对照源码。
+对比对象是同仓库的 <code>no_virtual_mem_ver</code>（纯段式版本）。</p>
+</blockquote>
+<hr>
+<h2 id="目录">目录</h2>
+<ol>
+<li><a href="#1-%E6%80%BB%E8%A7%88%E4%B8%89%E5%B1%82%E8%99%9A%E6%8B%9F%E5%8C%96">总览：三层虚拟化</a></li>
+<li><a href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF-pae-%E4%B8%89%E7%BA%A7%E9%A1%B5%E8%A1%A8">为什么是 PAE 三级页表</a></li>
+<li><a href="#3-%E9%A1%B5%E8%A1%A8%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84">页表的数据结构</a></li>
+<li><a href="#4-%E5%BC%95%E5%AF%BC%E6%9C%9F%E9%9D%99%E6%80%81%E9%A1%B5%E8%A1%A8%E7%9A%84%E6%90%AD%E5%BB%BA">引导期：静态页表的搭建</a></li>
+<li><a href="#5-%E5%86%85%E6%A0%B8%E7%9A%84%E9%AB%98%E7%AB%AF%E5%9C%B0%E5%9D%80%E7%A9%BA%E9%97%B4">内核的高端地址空间</a></li>
+<li><a href="#6-%E6%AF%8F%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%80%E5%BC%A0%E9%A1%B5%E8%A1%A8">每个任务一张页表</a></li>
+<li><a href="#7-map_range%E4%B8%89%E7%BA%A7%E9%81%8D%E5%8E%86%E4%B8%8E%E6%8C%89%E9%9C%80%E5%BB%BA%E8%A1%A8">map_range：三级遍历与按需建表</a></li>
+<li><a href="#8-%E5%BA%94%E7%94%A8%E7%9A%84%E5%9C%B0%E5%9D%80%E7%A9%BA%E9%97%B4%E5%B8%83%E5%B1%80">应用的地址空间布局</a></li>
+<li><a href="#9-%E8%B7%A8%E4%BB%BB%E5%8A%A1%E8%AE%BF%E9%97%AE%E7%AA%97%E5%8F%A3%E7%BC%93%E5%86%B2%E5%8C%BA%E5%85%B1%E4%BA%AB">跨任务访问：窗口缓冲区共享</a></li>
+<li><a href="#10-%E7%BC%BA%E9%A1%B5%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86">缺页异常处理</a></li>
+<li><a href="#11-%E4%B8%8E%E6%AE%B5%E5%BC%8F%E7%89%88%E6%9C%AC%E7%9A%84%E5%AF%B9%E6%AF%94">与段式版本的对比</a></li>
+<li><a href="#12-%E5%AE%8C%E6%95%B4%E6%97%B6%E5%BA%8F%E4%BB%8E%E5%8A%A0%E7%94%B5%E5%88%B0%E8%B7%91%E8%B5%B7%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%BA%94%E7%94%A8">完整时序：从加电到跑起第一个应用</a></li>
+<li><a href="#13-%E5%B1%80%E9%99%90%E4%B8%8E%E5%B7%B2%E7%9F%A5%E9%97%AE%E9%A2%98">局限与已知问题</a></li>
+<li><a href="#14-%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81%E7%B4%A2%E5%BC%95">关键代码索引</a></li>
+</ol>
+<hr>
+<h2 id="1-总览三层虚拟化">1. 总览：三层虚拟化</h2>
+<p>这个版本做了三件事，<strong>每一层都不可或缺</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>做什么</th>
+<th>关键位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 内核重定位到高端</strong></td>
+<td>引导期开启 PAE 分页，把物理 0~32MB 映射到虚拟 <code>0xC0000000</code> 起，内核从此跑在 <code>0xC0280000</code></td>
+<td><code>asmhead.S:234-446</code></td>
+</tr>
+<tr>
+<td><strong>② 每任务独立页表</strong></td>
+<td>每个任务分配一张 PDPT，复制内核映射项、清空低 3GB → 任务之间互相看不见</td>
+<td><code>mtask.c:147-160</code></td>
+</tr>
+<tr>
+<td><strong>③ 应用地址空间虚拟化</strong></td>
+<td>应用代码固定映射到 VA <code>0</code>、数据/栈/堆固定映射到 VA <code>0x100000</code>，物理页由内存管理器任意分配</td>
+<td><code>console.c:382,395</code> + <code>memory.c:162</code></td>
+</tr>
+</tbody>
+</table>
+<p>一句话概括差别：</p>
+<pre class="hljs"><code><div>段式版（no_virtual_mem_ver）：
+    应用地址 ──[段基址 q]──→ 线性地址 = 物理地址
+
+分页版（virtual_mem_ver）：
+    应用地址 ──[段基址 0]──→ 线性地址 ──[三级页表]──→ 物理地址
+                              ↑ 每个任务一张表，映射关系各不相同
+</div></code></pre>
+<p>关键突破是：<strong>两个应用可以在同一个虚拟地址（比如 <code>0x100000</code>）上，各自拥有完全不同的物理内存</strong>。段式版做不到这一点——它只能靠给每个应用一对不同的段基址来区分。</p>
+<hr>
+<h2 id="2-为什么是-pae-三级页表">2. 为什么是 PAE 三级页表</h2>
+<h3 id="21-不开启-pae-会怎样">2.1 不开启 PAE 会怎样</h3>
+<p>x86 的 32 位分页有两种形态：</p>
+<pre class="hljs"><code><div>未开 PAE（两级）：
+  线性地址 → [页目录 PD: 10 bit][页表 PT: 10 bit][偏移: 12 bit]
+             CR3 直接指向 PD（4KB，1024 项）
+  页表项 4 字节，物理地址上限 32 位（4GB）
+
+开启 PAE（三级）：
+  线性地址 → [PDPT: 2 bit][PD: 9 bit][PT: 9 bit][偏移: 12 bit]
+             CR3 指向 PDPT（32 字节，4 项）
+  页表项 8 字节，物理地址上限 36 位（64GB），且支持 2MB 大页
+</div></code></pre>
+<p><strong>这个版本选 PAE 的实际理由</strong>（按代码能看出来的）：</p>
+<ol>
+<li><strong><code>CR3</code> 指向 32 字节的 PDPT 而不是 4KB 的 PD</strong> —— 意味着<strong>每个任务只需要 4KB 的一页就能装下整个页表顶层</strong>（<code>mtask.c:147</code> 就是 <code>memman_alloc_4k(memman, 4096)</code>），切换地址空间的开销极小。两级分页下顶层也是 4KB，这点其实一样，但三级结构让&quot;顶层只有 4 个有效项&quot;这件事变得很直观：<code>(va &gt;&gt; 30) &amp; 0xf</code> 一眼就能看出只有 0/1/2/3 四种可能。</li>
+<li><strong>页表项 8 字节</strong> —— 代码里到处是 <code>2 * index</code> 和 <code>+4</code> 的写法（见 §3.3），这是 PAE 最显眼的特征。</li>
+<li><strong>支持 2MB 大页</strong>（<code>PAGE_PS = 1&lt;&lt;7</code>，<code>asmhead.S:27</code>）—— 引导期的恒等映射就是用它一行搞定的（<code>asmhead.S:271</code>）。</li>
+<li><strong>物理地址可以超过 4GB</strong> —— 显存窗口就靠这个：<code>mov ebx,[VRAM]</code> 拿到的物理地址可能是 <code>0xFD000000</code> 之类，加上 32MB 的映射范围会顶到 4GB 边缘（<code>asmhead.S:387-412</code>）。</li>
+</ol>
+<h3 id="22-为什么不是四级">2.2 为什么不是四级</h3>
+<p>四级页表（PML4）是 <strong>64 位长模式</strong>才有的，32 位保护模式下的 PAE 最多三级。代码里 <code>bootpack.h:169</code> 的函数声明把参数命名成 <code>pml4_pa</code>（<code>map_range(struct MEMMAN* man, unsigned long pml4_pa, ...)</code>），但实现里明确是三级（<code>memory.c:167/187/208</code> 的注释写着 <code>// pml3</code> / <code>// pml2</code> / <code>// pml1</code>）——<strong>这是作者的一处命名笔误</strong>，不影响功能。</p>
+<hr>
+<h2 id="3-页表的数据结构">3. 页表的数据结构</h2>
+<h3 id="31-三级结构图">3.1 三级结构图</h3>
+<pre class="hljs"><code><div>                    CR3（物理地址，指向 PDPT）
+                     │
+                     ▼
+        ┌────────────────────────────┐
+        │  PDPT  页目录指针表          │  32 字节（4 项 × 8B）
+        │  必须 4KB 对齐               │
+        ├────────────────────────────┤
+        │  [0] ─────────────┐        │  ← 覆盖 VA 0x00000000 ~ 0x3FFFFFFF
+        │  [1] ──(未用)      │        │     恒等映射放这里（引导期用）
+        │  [2] ──(未用)      │        │
+        │  [3] ──────────┐   │        │  ← 覆盖 VA 0xC0000000 ~ 0xFFFFFFFF
+        └────────────────┼───┼────────┘     内核放这里
+                         │   │
+                         │   ▼
+                         │  ┌──────────────────────────┐
+                         │  │  PD  页目录（4KB，512项）  │
+                         │  ├──────────────────────────┤
+                         │  │ [0]  ──→ PT ──→ 4KB 物理页 │
+                         │  │ [1]  ──→ PT ──→ 4KB 物理页 │
+                         │  │ ...                      │
+                         │  │ [n]  ──→ PT（PS=1 时直接  │
+                         │  │          映射 2MB 大页）   │
+                         │  └──────────────────────────┘
+                         ▼
+                        （同理，指向恒等映射的 PD）
+</div></code></pre>
+<h3 id="32-虚拟地址的位域拆分">3.2 虚拟地址的位域拆分</h3>
+<pre class="hljs"><code><div> 31    30 29                    21 20                12 11              0
+┌────────┬───────────────────────┬────────────────────┬─────────────────┐
+│ PDPT   │       PD 索引          │     PT 索引         │    页内偏移      │
+│ 索引    │                       │                    │                 │
+│ 2 bit  │       9 bit           │      9 bit         │     12 bit      │
+└────────┴───────────────────────┴────────────────────┴─────────────────┘
+   0 ~ 3        0 ~ 511               0 ~ 511             0 ~ 4095
+
+代码里的取法：
+  PDPT 索引 = (va &gt;&gt; 30) &amp; 0xf      memory.c:170
+  PD   索引 = (va &gt;&gt; 21) &amp; 0x1ff    memory.c:189
+  PT   索引 = (va &gt;&gt; 12) &amp; 0x1ff    memory.c:210
+</div></code></pre>
+<p><strong>只有 4 个 PDPT 项</strong>是 PAE 在 32 位下的特点：<code>2^2 = 4</code>，所以整个 4GB 虚拟空间被切成 4 个 1GB 的&quot;域&quot;。本实现只用了两个：</p>
+<pre class="hljs"><code><div>PDPT[0] → VA 0x00000000 ~ 0x3FFFFFFF   ← 应用（代码在 0，数据在 0x100000）
+PDPT[1] → VA 0x40000000 ~ 0x7FFFFFFF   ← 空
+PDPT[2] → VA 0x80000000 ~ 0xBFFFFFFF   ← 空
+PDPT[3] → VA 0xC0000000 ~ 0xFFFFFFFF   ← 内核
+</div></code></pre>
+<h3 id="33-页表项格式8-字节">3.3 页表项格式（8 字节！）</h3>
+<pre class="hljs"><code><div> 63                                        36 35              12 11      0
+┌───────────────────────────────────────────┬──────────────────┬─────────┐
+│            保留（本实现恒为 0）              │  物理页基址       │  标志位  │
+└───────────────────────────────────────────┴──────────────────┴─────────┘
+                                                20 bit（4KB 页）
+                                                或 9 bit（2MB 大页）
+
+标志位（低 12 位）：
+  bit 0  P    存在（1 = 该表项有效）
+  bit 1  R/W  可写
+  bit 2  U/S  1 = 用户态（ring 3）可访问，0 = 仅内核
+  bit 7  PS   页大小（仅 PDE 有效，1 = 2MB 大页，此时不再走 PT）
+</div></code></pre>
+<p><strong>因为是 8 字节，而 C 里的 <code>unsigned long</code> 是 4 字节</strong>，所以代码里所有表项访问都写成&quot;双字&quot;：</p>
+<pre class="hljs"><code><div><span class="hljs-type">unsigned</span> <span class="hljs-type">long</span>* page_va = VA(pml3_pa);
+<span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> entry = *(page_va + <span class="hljs-number">2</span> * index);        <span class="hljs-comment">// ← 2*index！第 index 项在 8*index 字节处</span>
+*(page_va + <span class="hljs-number">2</span> * index)     = tmp | <span class="hljs-number">0x3</span> | us;         <span class="hljs-comment">// 低 32 位：标志位 + 物理地址低位</span>
+*(page_va + <span class="hljs-number">2</span> * index + <span class="hljs-number">1</span>) = <span class="hljs-number">0</span>;                      <span class="hljs-comment">// 高 32 位：清零</span>
+</div></code></pre>
+<p>汇编里同理（<code>asmhead.S</code>）：</p>
+<pre class="hljs"><code><div>mov [edi], eax
+mov dword [edi+4], 0
+</div></code></pre>
+<p>这个 <code>+4</code> / <code>2*index</code> 是<strong>判断一段代码是不是 PAE 页表操作的最快特征</strong>。</p>
+<h3 id="34-标志位常量">3.4 标志位常量</h3>
+<pre class="hljs"><code><div>PAGE_PRESENT  equ (1 &lt;&lt; 0)   ; 0x1
+PAGE_WRITE    equ (1 &lt;&lt; 1)   ; 0x2
+PAGE_USER     equ (1 &lt;&lt; 2)   ; 0x4
+PAGE_PS       equ (1 &lt;&lt; 7)   ; 0x80   ← 2MB 大页
+</div></code></pre>
+<p>（<code>asmhead.S:24-27</code>）</p>
+<p>内核页表用的是 <code>PRESENT | WRITE</code> = <code>0x3</code>（<strong>没有 USER 位</strong> → ring 3 访问会缺页）；
+应用页表用的是 <code>0x3 | us</code>，其中 <code>us = 0x4</code>（<code>console.c:382,395</code> 传入），即 <code>0x7</code>（用户可读写）。</p>
+<hr>
+<h2 id="4-引导期静态页表的搭建">4. 引导期：静态页表的搭建</h2>
+<h3 id="41-物理内存布局页表区">4.1 物理内存布局（页表区）</h3>
+<p>引导期不用内存管理器，页表直接放在<strong>写死的物理地址</strong> <code>0x310000</code> 起（<code>asmhead.S:32</code>）：</p>
+<pre class="hljs"><code><div>PAGE_TABLE_BASE  equ 0x310000
+pdpt         equ (PAGE_TABLE_BASE + 0*PAGE_SIZE)   ; 0x310000
+pd_identity  equ (PAGE_TABLE_BASE + 1*PAGE_SIZE)   ; 0x311000
+pd_kernel    equ (PAGE_TABLE_BASE + 2*PAGE_SIZE)   ; 0x312000
+pt_kernel    equ (PAGE_TABLE_BASE + 3*PAGE_SIZE)   ; 0x313000
+</div></code></pre>
+<p>（<code>asmhead.S:35-38</code>）</p>
+<pre class="hljs"><code><div>物理地址
+0x00000000 ┌────────────────────────┐
+           │  恒等映射区（8MB）       │  ← PDPT[0] → pd_identity，2MB 大页 ×4
+0x00080000 ├────────────────────────┤
+           │                        │
+0x00280000 ├────────────────────────┤ ← 内核镜像 bootpack.bin
+           │  内核代码 + 数据         │   （链接地址 -Ttext=0xc0280000，
+0x00300000 ├────────────────────────┤     物理上落在 0x280000）
+           │  内核栈（向下增长）      │  ESP 初值 = 0xC0310000
+0x00310000 ├────────────────────────┤ ← PAGE_TABLE_BASE
+           │  PDPT        (1 页)     │  0x310000
+0x00311000 ├────────────────────────┤
+           │  pd_identity (1 页)     │  0x311000
+0x00312000 ├────────────────────────┤
+           │  pd_kernel   (1 页)     │  0x312000
+0x00313000 ├────────────────────────┤
+           │  PT_kernel ×16 (64KB)   │  0x313000 ~ 0x323000  映射物理 0~32MB
+0x00323000 ├────────────────────────┤
+           │  PT_vram   ×16 (64KB)   │  0x323000 ~ 0x333000  映射显存
+0x00333000 ├────────────────────────┤
+           │  ...                    │
+0x003C0000 ├────────────────────────┤ ← MEMMAN_ADDR（VA 0xC03C0000）
+0x00400000 ├────────────────────────┤ ← memman 空闲池起点（VA 0xC0400000）
+           │  空闲内存                │
+0x02000000 └────────────────────────┘ ← 32MB（QEMU -m 32M）
+</div></code></pre>
+<blockquote>
+<p><strong>注意栈的位置</strong>：<code>asmhead.S:230</code> 把 <code>ESP</code> 设成 <code>0xC0310000</code>。这句在<strong>开启分页之前</strong>执行，此时它还是个<strong>物理地址</strong>（3GB 以上，根本不存在）——之所以没崩，是因为从 <code>setup_paging</code> 到 <code>jmp dword 2*8:0xc0280000</code> 之间<strong>没有任何 push / call / ret</strong>，栈从未被解引用。开启分页之后，<code>0xC0310000</code> 才变成合法的虚拟地址，映射到物理 <code>0x310000</code>。</p>
+<p>而 <code>0x310000</code> 正是页表区起点——栈从它<strong>向下</strong>增长（进入 <code>0x30Fxxx</code>），页表在它<strong>向上</strong>（<code>0x310000~0x333000</code>），两者不重叠。所以这个初值&quot;看着危险，实际安全&quot;。</p>
+</blockquote>
+<h3 id="42-清零页表区">4.2 清零页表区</h3>
+<pre class="hljs"><code><div>setup_paging:
+    mov edi, PAGE_TABLE_BASE
+    mov ecx, (4 * PAGE_SIZE) / 4  ; 清 4 页 = 16KB
+    xor eax, eax
+    cld
+    rep stosd
+</div></code></pre>
+<p>（<code>asmhead.S:234-241</code>）</p>
+<p>清掉 PDPT + pd_identity + pd_kernel + 第一个 PT。后面所有用到的表项都会被填充循环写满，所以这 4 页的清零主要是为了<strong>让 PDPT[1]、PDPT[2] 保持为 0</strong>（VA 0x40000000 和 0x80000000 不被映射）。</p>
+<h3 id="43-建立-pdpt">4.3 建立 PDPT</h3>
+<pre class="hljs"><code><div>mov edi, pdpt
+
+; PDPT[0] → 恒等映射页目录
+mov eax, pd_identity
+or  eax, PAGE_PRESENT | PAGE_WRITE
+mov [edi], eax
+mov dword [edi+4], 0
+
+; PDPT[3] → 内核页目录（0xC0000000 &gt;&gt; 30 = 3）
+mov eax, pd_kernel
+or  eax, PAGE_PRESENT | PAGE_WRITE
+mov [edi + 3*8], eax
+mov dword [edi + 3*8 + 4], 0
+</div></code></pre>
+<p>（<code>asmhead.S:246-258</code>）</p>
+<pre class="hljs"><code><div>PDPT @ 0x310000
+┌──────────────────────────┐
+│ [0] = 0x311003  ─────────┼──→ pd_identity  （恒等映射，仅引导期需要）
+│ [1] = 0                  │
+│ [2] = 0                  │
+│ [3] = 0x312003  ─────────┼──→ pd_kernel    （内核，0xC0000000）
+└──────────────────────────┘
+</div></code></pre>
+<h3 id="44-恒等映射为什么必须有">4.4 恒等映射：为什么必须有</h3>
+<pre class="hljs"><code><div>mov edi, pd_identity
+mov ebx, 0      ; 物理地址从 0 开始
+mov ecx, 4      ; 4 个 2MB 大页 = 8MB
+setup_identity_loop:
+    mov eax, ebx
+    or  eax, PAGE_PRESENT | PAGE_WRITE | PAGE_PS   ; ← PS=1，2MB 大页
+    mov [edi], eax
+    mov dword [edi+4], 0
+    add ebx, 0x200000   ; 下一个 2MB
+    add edi, 8
+    loop setup_identity_loop
+</div></code></pre>
+<p>（<code>asmhead.S:263-277</code>）</p>
+<p>这是<strong>分页切换的经典 trampoline 问题</strong>：</p>
+<pre class="hljs"><code><div>时刻 T：执行 mov cr0, eax（PG=1）
+        │
+        ├─ 这一瞬间之后，CPU 取的下一条指令地址要经过页表翻译
+        ├─ 此时 EIP 还是&quot;物理地址&quot;（因为 GDT 代码段基址已经改成 0 了）
+        │     内核在物理 0x28xxxx，所以 EIP ≈ 0x0028xxxx
+        ├─ 所以必须让 VA 0x0028xxxx 映射到 PA 0x0028xxxx
+        └─ 这就是恒等映射的作用 —— 它保证&quot;开启分页的那一瞬间，
+           我脚下的代码还在原地&quot;
+</div></code></pre>
+<blockquote>
+<p>注释写的是&quot;设置8MB恒等映射&quot;，但代码 <code>mov ecx, 4</code> 实际是 <strong>4 × 2MB = 8MB</strong>（注释里&quot;16MB / 2MB = 8个大页&quot;与实际代码不符，注释有误）。8MB 足够覆盖内核（0x280000）和页表区（0x310000）。</p>
+<p>注释还写着&quot;可选的，用于早期调试&quot;——<strong>确实只在引导期需要</strong>。因为每个任务自己的 PDPT 会把 <code>[0]</code> 清零（§6），运行期不再有恒等映射，而内核跑在高端 <code>0xC0280000</code> 并不需要它。</p>
+</blockquote>
+<h3 id="45-内核映射32mb-用-4kb-小页">4.5 内核映射：32MB 用 4KB 小页</h3>
+<pre class="hljs"><code><div>; 4.1 先建 16 个 PDE，每个指向一张 PT
+mov edi, pd_kernel
+mov esi, pt_kernel
+mov ecx, 16              ; 16 个 PDE × 2MB = 32MB
+setup_pd_entries:
+    mov eax, esi
+    or  eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi], eax
+    mov dword [edi+4], 0
+    add esi, PAGE_SIZE   ; 下一张 PT
+    add edi, 8
+    loop setup_pd_entries
+
+; 5. 填 8192 个 PTE（32MB / 4KB）
+mov edi, pt_kernel
+mov ebx, 0               ; 物理地址从 0
+mov ecx, 8192
+fill_kernel_pt:
+    mov eax, ebx
+    or  eax, PAGE_PRESENT | PAGE_WRITE
+    mov [edi], eax
+    mov dword [edi+4], 0
+    add ebx, PAGE_SIZE
+    add edi, 8
+    test edi, 0xFFF      ; 跨到下一页表了吗？
+    jnz  continue_fill
+    cmp  ecx, 1
+    je   fill_done
+continue_fill:
+    loop fill_kernel_pt
+</div></code></pre>
+<p>（<code>asmhead.S:299-343</code>，<code>fill_kernel_pt1</code> 是同一套逻辑的第二次调用）</p>
+<p>映射结果：</p>
+<pre class="hljs"><code><div>物理地址                     虚拟地址
+0x00000000 ─┐              ┌─ 0xC0000000
+            │  4KB 小页     │
+0x00100000 ─┤  一一对应     ├─ 0xC0100000   ← ADR_DISKIMG
+            │  (恒等偏移)   │
+0x00280000 ─┤              ├─ 0xC0280000   ← 内核
+            │              │
+0x02000000 ─┘              └─ 0xC2000000   ← 32MB 处
+</div></code></pre>
+<p><code>test edi, 0xFFF</code> 这个技巧值得一记：<code>edi</code> 每次 <code>+8</code>，而一张页表正好 4096 字节 = 512 项，所以 <code>edi</code> 每 512 次迭代就重新 4KB 对齐一次——用一条位测试就能判断&quot;该换下一张页表了&quot;。</p>
+<h3 id="46-显存窗口">4.6 显存窗口</h3>
+<pre class="hljs"><code><div>fill_done:
+    mov edi, pd_kernel
+    add edi, 0x80        ; ← PDE 索引 16（0x80 / 8 = 16）
+                         ;   对应 VA 0xC0000000 + 16*2MB = 0xC2000000
+
+    mov esi, pt_kernel
+    add esi, 0x10000     ; ← 跳过前面 16 张 PT（16 × 4096 = 0x10000）
+    mov ecx, 16
+    ... 建 16 个 PDE 指向这 16 张新 PT ...
+
+    mov ebx, [VRAM]      ; ← 显存的**物理**基址（VBE 提供）
+    mov edi, pt_kernel
+    add edi, 0x10000
+    mov ecx, 8192
+fill_kernel_pt1:
+    ... 同样的填表循环 ...
+</div></code></pre>
+<p>（<code>asmhead.S:346-412</code>）</p>
+<pre class="hljs"><code><div>显存物理基址（VBE 给的，如 0xFD000000）
+        │  32MB 用 4KB 小页映射
+        ▼
+VA 0xC2000000 ~ 0xC4000000
+</div></code></pre>
+<p>为什么要单独开一个窗口？因为内核需要用一个<strong>虚拟地址</strong>去访问显存，而显存物理地址往往在 3GB 以上、不在&quot;物理 0~32MB → 0xC0000000&quot;这个映射范围内。开完窗口后，<code>asmhead.S:419</code> 把这句写回 bootinfo：</p>
+<pre class="hljs"><code><div>mov dword [VRAM],0xc2000000
+</div></code></pre>
+<p>于是 C 代码里 <code>binfo-&gt;vram</code> 拿到的是<strong>虚拟地址</strong> <code>0xC2000000</code>，后续所有画图操作都通过它。</p>
+<blockquote>
+<p>⚠️ <code>[VRAM]</code> 这个字段在引导期被<strong>当作物理地址</strong>用（<code>mov ebx,[VRAM]</code> 建映射），之后又被<strong>当作虚拟地址</strong>用（写回 <code>0xC2000000</code>）。VBE 成功路径下这是自洽的（<code>asmhead.S:96</code> 存的是 VBE 给的物理基址）。
+但 VGA 回退路径 <code>scrn320</code> 里写的是 <code>mov dword [VRAM],0xc00a0000</code>（<code>asmhead.S:110</code>）——那是&quot;物理 0xA0000 的高端虚拟地址&quot;，<strong>与 VBE 路径的约定不一致</strong>。如果 VBE 失败走了这条路径，显存窗口会映射到错误的地方。QEMU <code>-vga std</code> 下 VBE 正常，所以这条路径不会被触发。</p>
+</blockquote>
+<h3 id="47-开启分页">4.7 开启分页</h3>
+<pre class="hljs"><code><div>enable_paging:
+    mov     dword [VRAM],0xc2000000
+
+    ; 1. 启用 PAE
+    mov eax, cr4
+    or  eax, (1 &lt;&lt; 5)     ; CR4.PAE = 1
+    mov cr4, eax
+
+    ; 2. 加载 CR3（PDPT 的物理地址）
+    mov eax, PAGE_TABLE_BASE
+    mov cr3, eax
+
+    ; 3. 启用分页
+    mov eax, cr0
+    or  eax, (1 &lt;&lt; 31)    ; CR0.PG = 1
+    mov cr0, eax
+
+    ; 4. 刷新 TLB
+    mov eax, cr3
+    mov cr3, eax
+</div></code></pre>
+<p>（<code>asmhead.S:418-437</code>）</p>
+<p><strong>顺序不能乱</strong>：</p>
+<pre class="hljs"><code><div>CR4.PAE = 1     ← 必须先开 PAE，否则 CR3 被解释成两级页表的 PD 指针
+     ↓
+CR3 = 0x310000  ← 装载 PDPT 物理地址（CR3 永远是物理地址！）
+     ↓
+CR0.PG = 1      ← 开分页。此刻起所有地址都过页表
+     ↓
+重载 CR3        ← x86 没有&quot;刷 TLB&quot;指令，重写 CR3 是标准做法
+</div></code></pre>
+<p>第 4 步在功能上其实是<strong>防御性</strong>的（此时 TLB 里不该有陈旧的表项），但它是 x86 上刷新 TLB 的惯用手法——后面 §9 里跨任务共享窗口缓冲区时还会再用一次。</p>
+<h3 id="48-跳到高端">4.8 跳到高端</h3>
+<pre class="hljs"><code><div>jmp_to_bootpack:
+    jmp dword 2*8:0xc0280000
+</div></code></pre>
+<p>（<code>asmhead.S:445-446</code>）</p>
+<p>跳转前的 GDT（<code>asmhead.S:461-464</code>）：</p>
+<pre class="hljs"><code><div>GDT0:
+    resb 8                                  ; 空选择子
+    dw 0xffff,0x0000,0x9200,0x00cf          ; 可读写段：基址 0，限长 4GB
+    dw 0xffff,0x0000,0x9b00,0x00cf          ; 可执行段：基址 0，限长 4GB  ← 基址变了！
+</div></code></pre>
+<p>对照段式版本（<code>no_virtual_mem_ver/zhuang/asmhead.S:215</code>）：</p>
+<pre class="hljs"><code><div>段式版： dw 0xffff,0x0000,0x9a28,0x0047   ← 基址 0x280000，限长 512KB
+分页版： dw 0xffff,0x0000,0x9b00,0x00cf   ← 基址 0，      限长 4GB
+</div></code></pre>
+<p><strong>这是分页版和段式版最本质的差别</strong>：代码段基址从 <code>0x280000</code> 变成 <code>0</code>，限长从 512KB 变成 4GB。段机制被&quot;架空&quot;成一个平坦的 4GB 空间，<strong>地址翻译完全交给页表</strong>。</p>
+<p>这一改动带来一个直接好处：段式版里那些 <code>- 0x280000</code> 的修正全部消失了。</p>
+<pre class="hljs"><code><div>段式版需要（因为 C 函数指针是 0x28xxxx，而段内偏移要从 0 算）：
+    dsctbl.c:54    offset = offset - 0x280000;   // IDT 门偏移
+    bootpack.c:224 task-&gt;tss.eip -= 0x280000;    // 强制结束应用
+    bootpack.c:301 同上
+    bootpack.c:377 同上
+    mtask.c:108    idle-&gt;tss.eip -= 0x280000;    // idle 任务入口
+
+分页版：全部删除/注释
+    mtask.c:108    //idle-&gt;tss.eip = idle-&gt;tss.eip - 0x280000;   ← 注释掉了
+    bootpack.h:104 #define ADR_BOTPAK 0x00000000 //代码段基址为0
+    bootpack.h:106 #define LIMIT_BOTPAK 0xffffffff //4G代码段
+</div></code></pre>
+<hr>
+<h2 id="5-内核的高端地址空间">5. 内核的高端地址空间</h2>
+<h3 id="51-va--pa-宏">5.1 VA / PA 宏</h3>
+<pre class="hljs"><code><div><span class="hljs-meta">#<span class="hljs-keyword">define</span> PAGE_SIZE   4096</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> PAGE_OFFSET 0xc0000000</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> VA(x) ((void*)((unsigned long)(x) + PAGE_OFFSET))</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> PA(x) ((unsigned long)(x) - PAGE_OFFSET)</span>
+</div></code></pre>
+<p>（<code>bootpack.h:146-149</code>）</p>
+<p>这一对宏能成立，<strong>完全依赖 §4.5 建立的&quot;恒等偏移&quot;映射</strong>：物理 <code>N</code> 正好映射到虚拟 <code>0xC0000000 + N</code>。所以：</p>
+<ul>
+<li>拿到一个<strong>物理</strong>地址（比如 <code>memman_alloc_4k</code> 返回的、或 CR3 里的），用 <code>VA()</code> 转成内核能直接解引用的虚拟地址；</li>
+<li>反过来，需要往页表里写<strong>物理</strong>地址时，用 <code>PA()</code> 把虚拟地址转回去。</li>
+</ul>
+<p>这是本实现里地址转换的&quot;两条腿&quot;，后面到处都是：</p>
+<pre class="hljs"><code><div><span class="hljs-type">unsigned</span> <span class="hljs-type">long</span>* page_va = VA(pml3_pa);          <span class="hljs-comment">// 页表本身：物理 → 虚拟，才能读写</span>
+tmp = PA(tmp);                                 <span class="hljs-comment">// 页表项里存的是物理地址</span>
+task-&gt;tss.cr3 = PA(tmp);                       <span class="hljs-comment">// CR3 必须是物理地址</span>
+map_range(memman, task-&gt;tss.cr3, <span class="hljs-number">0x0</span>, PA(p), <span class="hljs-number">0x4</span>, num_ptext);  <span class="hljs-comment">// 目标物理地址</span>
+</div></code></pre>
+<h3 id="52-内核裸地址全部搬到了高端">5.2 内核裸地址全部搬到了高端</h3>
+<p>改造的痕迹遍布全工程，都是&quot;在原来的地址上加 <code>0xC0000000</code>&quot;：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>段式版</th>
+<th>分页版</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bootpack.h:13</code></td>
+<td><code>ADR_BOOTINFO 0x00000ff0</code></td>
+<td><code>0xc0000ff0</code></td>
+<td>引导信息（BIOS 写在物理 0xff0）</td>
+</tr>
+<tr>
+<td><code>bootpack.h:14</code></td>
+<td><code>ADR_DISKIMG 0x00100000</code></td>
+<td><code>0xc0100000</code></td>
+<td>磁盘镜像缓存</td>
+</tr>
+<tr>
+<td><code>bootpack.h:99</code></td>
+<td><code>ADR_IDT 0x0026f800</code></td>
+<td><code>0xc026f800</code></td>
+<td>IDT</td>
+</tr>
+<tr>
+<td><code>bootpack.h:101</code></td>
+<td><code>ADR_GDT 0x00270000</code></td>
+<td><code>0xc0270000</code></td>
+<td>GDT</td>
+</tr>
+<tr>
+<td><code>bootpack.h:153</code></td>
+<td><code>MEMMAN_ADDR 0x003c0000</code></td>
+<td><code>0xc03c0000</code></td>
+<td>内存管理器结构</td>
+</tr>
+<tr>
+<td><code>bootpack.c:63,79,125</code></td>
+<td><code>0x0fec / 0x0fe4 / 0x0fe8</code></td>
+<td><code>0xc0000fe*</code></td>
+<td>系统变量区</td>
+</tr>
+<tr>
+<td><code>asmhead.S:110</code></td>
+<td><code>0x000a0000</code></td>
+<td><code>0xc00a0000</code></td>
+<td>VGA 显存（回退路径）</td>
+</tr>
+</tbody>
+</table>
+<p>还有一处有意思的：<code>console.c:14</code>、<code>graphic.c:111</code> 之类用 <code>*((int *) 0xc0000fe8)</code> 取 nihongo 字体指针——这些&quot;魔法地址&quot;也全都加了高端偏移。</p>
+<h3 id="53-内存探测被改成硬编码">5.3 内存探测被改成硬编码</h3>
+<pre class="hljs"><code><div><span class="hljs-comment">//这里暂时不知道怎么改</span>
+<span class="hljs-comment">//memtotal = memtest(0xc0400000, 0xcfffffff);  //c0400000, 0xcfffffff, 只检查个256M算了。</span>
+memtotal = <span class="hljs-number">32</span> * <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>;
+memman_init(memman);
+memman_free(memman, <span class="hljs-number">0xc0400000</span>, memtotal - <span class="hljs-number">0x00400000</span>);
+</div></code></pre>
+<p>（<code>bootpack.c:71-76</code>）</p>
+<p><code>memtest</code> 被注释掉了（作者留了句&quot;这里暂时不知道怎么改&quot;），改成硬编码 32MB，与 QEMU 的 <code>-m 32M</code> 对应。空闲池从 VA <code>0xC0400000</code>（物理 <code>0x400000</code>）开始，大小 <code>32MB - 4MB = 28MB</code>——前 4MB 留给内核、页表、显存窗口等。</p>
+<blockquote>
+<p>这也意味着：<strong>这个版本的物理内存上限被写死在 32MB</strong>。页表只映射了 0~32MB（§4.5），内存管理器也只管 28MB。</p>
+</blockquote>
+<hr>
+<h2 id="6-每个任务一张页表">6. 每个任务一张页表</h2>
+<h3 id="61-分配与初始化">6.1 分配与初始化</h3>
+<pre class="hljs"><code><div>tmp = memman_alloc_4k(memman, <span class="hljs-number">4096</span>);
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">3</span> * <span class="hljs-number">8</span>))     = *((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(<span class="hljs-number">0xc0310000</span> + <span class="hljs-number">3</span> * <span class="hljs-number">8</span>));
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">3</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>)) = <span class="hljs-number">0</span>;
+
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">0</span> * <span class="hljs-number">8</span>))     = <span class="hljs-number">0</span>;   <span class="hljs-comment">/* PDPT[0] = 0 */</span>
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">0</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>)) = <span class="hljs-number">0</span>;
+
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">1</span> * <span class="hljs-number">8</span>))     = <span class="hljs-number">0</span>;   <span class="hljs-comment">/* PDPT[1] = 0 */</span>
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">1</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>)) = <span class="hljs-number">0</span>;
+
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">2</span> * <span class="hljs-number">8</span>))     = <span class="hljs-number">0</span>;   <span class="hljs-comment">/* PDPT[2] = 0 */</span>
+*((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>*)(tmp + <span class="hljs-number">2</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>)) = <span class="hljs-number">0</span>;
+
+task-&gt;tss.cr3 = PA(tmp);
+</div></code></pre>
+<p>（<code>mtask.c:147-160</code>，位于 <code>task_alloc()</code> 内）</p>
+<p>逐条解读：</p>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memman_alloc_4k(memman, 4096)</code></td>
+<td>分配一页 4KB 作为新任务的 <strong>PDPT</strong>（顶层只有 32 字节，但必须独占一页且 4KB 对齐）</td>
+</tr>
+<tr>
+<td><code>tmp + 3*8</code></td>
+<td>PDPT 的第 3 项（8 字节/项）</td>
+</tr>
+<tr>
+<td><code>0xc0310000 + 3*8</code></td>
+<td><strong>主 PDPT</strong> 的第 3 项——<code>0xc0310000</code> 是物理 <code>0x310000</code> 的虚拟地址（§5.1 的 <code>VA()</code> 展开）</td>
+</tr>
+<tr>
+<td>复制第 3 项</td>
+<td>把<strong>内核映射</strong>共享给新任务</td>
+</tr>
+<tr>
+<td>清 0/1/2 项</td>
+<td>新任务的低 3GB <strong>完全空白</strong>，没有恒等映射</td>
+</tr>
+<tr>
+<td><code>PA(tmp)</code></td>
+<td>转成物理地址存进 <code>tss.cr3</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="hljs"><code><div>新建任务的 PDPT
+┌──────────────────────────────┐
+│ [0] = 0                      │  ← 清空：低 1GB 是应用的（按需 map_range 填）
+│ [1] = 0                      │
+│ [2] = 0                      │
+│ [3] = 0x00312xxx  ───────────┼──→ 与主表相同的内核 PD（0xC0000000）
+└──────────────────────────────┘
+</div></code></pre>
+<h3 id="62-为什么-cr3-必须存物理地址">6.2 为什么 CR3 必须存物理地址</h3>
+<p><code>task-&gt;tss.cr3 = PA(tmp)</code> —— 因为 <strong>CR3 寄存器里装的永远是物理地址</strong>（页表本身不可能被页表映射，否则就无限递归了）。CPU 在任务切换时会把 TSS 里的 <code>cr3</code> 直接装进 CR3 寄存器，所以这里必须存物理地址。</p>
+<h3 id="63-cr3-是怎么被切换的">6.3 CR3 是怎么被切换的</h3>
+<p>本 OS 用的是<strong>硬件任务切换</strong>：</p>
+<pre class="hljs"><code><div>farjmp(<span class="hljs-number">0</span>, new_task-&gt;sel);      <span class="hljs-comment">/* mtask.c:201, 222 */</span>
+</div></code></pre>
+<pre class="hljs"><code><div>farcall:    ; void farcall(int eip, int cs);
+    call far [esp+4]
+    ret
+</div></code></pre>
+<p>（<code>naskfunc.S:240-242</code>）</p>
+<p><code>far jmp</code> 到一个 <strong>TSS 选择子</strong>时，CPU 会：</p>
+<ol>
+<li>把当前寄存器存进旧 TSS；</li>
+<li>从新 TSS 装载所有寄存器，<strong>包括 CR3</strong>；</li>
+<li>从新 TSS 的 <code>eip/cs</code> 继续执行。</li>
+</ol>
+<p>所以<strong>每次任务切换都自动换了页表</strong>，OS 不需要手动写 CR3。这也是为什么 <code>struct TASK</code> 里那个 <code>cr3</code> 字段位于 <code>struct TSS32</code> 内部（<code>bootpack.h:225</code>）——它必须是 TSS 的合法成员才能被硬件装载。</p>
+<h3 id="64-每个任务一张-pdpt-的代价">6.4 每个任务一张 PDPT 的代价</h3>
+<pre class="hljs"><code><div>每个任务：  1 页（4KB）PDPT
+           + 按需分配的 PD（4KB/个，每个覆盖 1GB）
+           + 按需分配的 PT（4KB/个，每个覆盖 2MB）
+
+应用加载时（console.c:382,395）至少会分配：
+   代码映射：num_ptext 个 PTE → ceil(num_ptext/512) 张 PT + 1 个 PD
+   数据映射：num_pdata 个 PTE → ceil(num_pdata/512) 张 PT + 1 个 PD
+</div></code></pre>
+<p>对于小应用（代码几百字节、数据几 KB），大概 4 页（16KB）就够了。</p>
+<hr>
+<h2 id="7-map_range三级遍历与按需建表">7. map_range：三级遍历与按需建表</h2>
+<h3 id="71-函数签名">7.1 函数签名</h3>
+<pre class="hljs"><code><div><span class="hljs-type">void</span> <span class="hljs-title function_">map_range</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> MEMMAN* man, <span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> pml3_pa, <span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> from_va,
+               <span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> to_pa, <span class="hljs-type">char</span> us, <span class="hljs-type">long</span> npage)</span>
+</div></code></pre>
+<p>（<code>memory.c:162</code>；<code>bootpack.h:169</code> 的声明里参数名写成了 <code>pml4_pa</code>，是笔误）</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>man</code></td>
+<td>内存管理器——<strong>中间层页表要按需分配，所以需要它</strong></td>
+</tr>
+<tr>
+<td><code>pml3_pa</code></td>
+<td>目标页表顶层（PDPT）的<strong>物理地址</strong>，即 <code>task-&gt;tss.cr3</code></td>
+</tr>
+<tr>
+<td><code>from_va</code></td>
+<td>起始虚拟地址</td>
+</tr>
+<tr>
+<td><code>to_pa</code></td>
+<td>起始物理地址</td>
+</tr>
+<tr>
+<td><code>us</code></td>
+<td>U/S 位（<code>0x4</code> = 用户可访问）</td>
+</tr>
+<tr>
+<td><code>npage</code></td>
+<td>映射多少页（4KB 为单位）</td>
+</tr>
+</tbody>
+</table>
+<p>语义：<strong>把 <code>[from_va, from_va + npage*4096)</code> 逐页映射到 <code>[to_pa, to_pa + npage*4096)</code></strong>。</p>
+<h3 id="72-逐行解读">7.2 逐行解读</h3>
+<pre class="hljs"><code><div><span class="hljs-keyword">while</span> (n &lt; npage) {
+    <span class="hljs-comment">// ---- 第一级：PDPT ----</span>
+    <span class="hljs-type">unsigned</span> <span class="hljs-type">long</span>* page_va = VA(pml3_pa);        <span class="hljs-comment">// 物理 → 虚拟，才能读写</span>
+    <span class="hljs-type">short</span> index = (from_va &gt;&gt; <span class="hljs-number">30</span>) &amp; <span class="hljs-number">0xf</span>;         <span class="hljs-comment">// PDPT 索引（2 bit 有效）</span>
+    <span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> entry = *(page_va + <span class="hljs-number">2</span>*index);  <span class="hljs-comment">// 8 字节表项 → 2*index</span>
+    <span class="hljs-keyword">if</span> (!(entry &amp; <span class="hljs-number">0x1</span>)) {                        <span class="hljs-comment">// P 位为 0 = 表项不存在</span>
+        tmp = memman_alloc_4k(man, <span class="hljs-number">4096</span>);        <span class="hljs-comment">// 分配一张 PD</span>
+        ptmp = tmp;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">1024</span>; i++) ptmp[i] = <span class="hljs-number">0</span>;   <span class="hljs-comment">// 清零（1024×4B = 4KB）</span>
+        tmp = PA(tmp);                           <span class="hljs-comment">// 转物理地址</span>
+        *(page_va + <span class="hljs-number">2</span>*index)     = tmp | <span class="hljs-number">0x3</span> | us;    <span class="hljs-comment">// PRESENT|WRITE|USER</span>
+        *(page_va + <span class="hljs-number">2</span>*index + <span class="hljs-number">1</span>) = <span class="hljs-number">0</span>;                 <span class="hljs-comment">// 高 32 位清零</span>
+        entry = *(page_va + <span class="hljs-number">2</span>*index);            <span class="hljs-comment">// 重新读出（含物理地址）</span>
+    }
+    <span class="hljs-comment">// ---- 第二级：PD ----</span>
+    page_va = VA(entry &amp; <span class="hljs-number">0xfffff000</span>);            <span class="hljs-comment">// 掩出物理基址（4KB 对齐）</span>
+    index = (from_va &gt;&gt; <span class="hljs-number">21</span>) &amp; <span class="hljs-number">0x1ff</span>;             <span class="hljs-comment">// PD 索引（9 bit）</span>
+    entry = *(page_va + <span class="hljs-number">2</span>*index);
+    <span class="hljs-keyword">if</span> (!(entry &amp; <span class="hljs-number">0x1</span>)) {
+        ... 同样地分配并清零一张 PT ...
+    }
+    <span class="hljs-comment">// ---- 第三级：PT ----</span>
+    page_va = VA(entry &amp; <span class="hljs-number">0xfffff000</span>);
+    index = (from_va &gt;&gt; <span class="hljs-number">12</span>) &amp; <span class="hljs-number">0x1ff</span>;             <span class="hljs-comment">// PT 索引（9 bit）</span>
+    <span class="hljs-comment">//if (!((*(page_va + 2*index)) &amp; 0x1))       ← 这个判断被注释掉了</span>
+    {
+        *(page_va + <span class="hljs-number">2</span>*index)     = (to_pa + PAGE_SIZE * n) | <span class="hljs-number">0x3</span> | us;
+        *(page_va + <span class="hljs-number">2</span>*index + <span class="hljs-number">1</span>) = <span class="hljs-number">0</span>;
+    }
+
+    n++;
+    from_va += PAGE_SIZE;
+}
+</div></code></pre>
+<h3 id="73-流程图">7.3 流程图</h3>
+<pre class="hljs"><code><div>map_range(man, cr3, from_va, to_pa, us, npage)
+   │
+   │  n = 0
+   ▼
+┌─────────────────────────────────────────────────────┐
+│ ① 取 PDPT 表项                                       │
+│    index = (from_va &gt;&gt; 30) &amp; 0xf                     │
+│    entry = PDPT[index]                               │
+│         │                                            │
+│         ├─ P 位 = 0？ ──是──→ memman_alloc_4k 一张 PD │
+│         │                      清零 4KB              │
+│         │                      写入 PDPT[index]       │
+│         │                      = PA | 0x3 | us        │
+│         └─ 否 ───────────────────────────────┐        │
+├──────────────────────────────────────────────┼───────┤
+│ ② 取 PD 表项                                  ▼       │
+│    index = (from_va &gt;&gt; 21) &amp; 0x1ff                   │
+│    entry = PD[index]                                 │
+│         │                                            │
+│         ├─ P 位 = 0？ ──是──→ memman_alloc_4k 一张 PT │
+│         │                      清零 4KB              │
+│         │                      写入 PD[index]         │
+│         │                      = PA | 0x3 | us        │
+│         └─ 否 ───────────────────────────────┐        │
+├──────────────────────────────────────────────┼───────┤
+│ ③ 写 PT 表项                                  ▼       │
+│    index = (from_va &gt;&gt; 12) &amp; 0x1ff                   │
+│    PT[index] = (to_pa + 4096*n) | 0x3 | us           │
+├──────────────────────────────────────────────────────┤
+│  n++, from_va += 4096                                │
+│  n &lt; npage ? ──是──→ 回到 ①                            │
+└──────────────────────────────────────────────────────┘
+</div></code></pre>
+<h3 id="74-三个值得注意的实现细节">7.4 三个值得注意的实现细节</h3>
+<p><strong>① 中间层&quot;按需分配&quot;</strong></p>
+<p><code>map_range</code> 不只是填叶子表项，它还会在中间层表项缺失时<strong>自动分配</strong> PD / PT。这带来一个很好的性质：调用者只需要说&quot;把这段 VA 映射到那段 PA&quot;，不用关心需要几张中间表。代价是每次映射都可能触发 <code>memman_alloc_4k</code>。</p>
+<p><strong>② 清零循环用 1024 次而不是 4096 次</strong></p>
+<pre class="hljs"><code><div>ptmp = tmp;
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">1024</span>; i++) ptmp[i] = <span class="hljs-number">0</span>;
+</div></code></pre>
+<p><code>ptmp</code> 是 <code>unsigned long*</code>（4 字节），所以 1024 次 = 4096 字节 ✓。作者自己加的注释&quot;清零，但不知道有没有用&quot;——<strong>其实非常关键</strong>：不清零的话，PT 里未使用的表项会是垃圾值，其中 P 位可能恰好为 1，导致一些本不该映射的地址被映射到随机物理页。</p>
+<p><strong>③ 叶子表项的写入是无条件的</strong></p>
+<pre class="hljs"><code><div><span class="hljs-comment">//if (!((*(page_va + 2*index)) &amp; 0x1))    ← 被注释掉了</span>
+{
+    *(page_va + <span class="hljs-number">2</span>*index) = (to_pa + PAGE_SIZE * n) | <span class="hljs-number">0x3</span> | us;
+}
+</div></code></pre>
+<p>这意味着<strong>重复映射同一个 VA 会直接覆盖</strong>。好处是应用可以反复运行（每次重新映射到新分配的物理页）；坏处见 §13.3。</p>
+<hr>
+<h2 id="8-应用的地址空间布局">8. 应用的地址空间布局</h2>
+<h3 id="81-cmd_app-里的两次-map_range">8.1 cmd_app 里的两次 map_range</h3>
+<pre class="hljs"><code><div>p = (<span class="hljs-type">char</span> *) memman_alloc_4k(memman, finfo-&gt;size);
+file_loadfile(finfo-&gt;clustno, finfo-&gt;size, p, fat, (<span class="hljs-type">char</span> *) (ADR_DISKIMG + <span class="hljs-number">0x003e00</span>));
+
+<span class="hljs-comment">//此处应该建立0到p的映射，页数为finfo-&gt;size取整</span>
+num_ptext = (finfo-&gt;size + <span class="hljs-number">4095</span>) / <span class="hljs-number">4096</span>;
+map_range(memman, task-&gt;tss.cr3, <span class="hljs-number">0x0</span>, PA(p), <span class="hljs-number">0x4</span>, num_ptext);
+
+<span class="hljs-keyword">if</span> (finfo-&gt;size &gt;= <span class="hljs-number">36</span> &amp;&amp; <span class="hljs-built_in">strncmp</span>(p + <span class="hljs-number">4</span>, <span class="hljs-string">&quot;zhua&quot;</span>, <span class="hljs-number">4</span>) == <span class="hljs-number">0</span> &amp;&amp; *p == <span class="hljs-number">0x00</span>) {
+    ...
+    q = (<span class="hljs-type">char</span> *) memman_alloc_4k(memman, segsiz);
+    <span class="hljs-comment">//task-&gt;ds_base = (int) q;</span>
+    task-&gt;ds_base = <span class="hljs-number">0</span>;
+    <span class="hljs-comment">//此处应该建立0x100000到q的映射，页数为segsiz取整</span>
+    num_pdata = (segsiz + <span class="hljs-number">4095</span>) / <span class="hljs-number">4096</span>;
+    map_range(memman, task-&gt;tss.cr3, <span class="hljs-number">0x100000</span>, PA(q), <span class="hljs-number">0x4</span>, num_pdata);
+
+    <span class="hljs-comment">//set_segmdesc(task-&gt;ldt + 0, finfo-&gt;size - 1, (int) p, AR_CODE32_ER + 0x60);</span>
+    <span class="hljs-comment">//set_segmdesc(task-&gt;ldt + 1, segsiz - 1,      (int) q, AR_DATA32_RW + 0x60);</span>
+    set_segmdesc(task-&gt;ldt + <span class="hljs-number">0</span>, <span class="hljs-number">0xffffffff</span>, <span class="hljs-number">0</span>, AR_CODE32_ER + <span class="hljs-number">0x60</span>);
+    set_segmdesc(task-&gt;ldt + <span class="hljs-number">1</span>, <span class="hljs-number">0xffffffff</span>, <span class="hljs-number">0</span>, AR_DATA32_RW + <span class="hljs-number">0x60</span>);
+
+    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; datsiz; i++) {
+        q[<span class="hljs-number">0</span> + i] = p[dathrb + i];
+    }
+    start_app(<span class="hljs-number">0x20</span>, <span class="hljs-number">0</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>, esp, <span class="hljs-number">1</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>, &amp;(task-&gt;tss.esp0));
+</div></code></pre>
+<p>（<code>console.c:377-401</code>）</p>
+<p>三处关键改动（对照段式版）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>段式版</th>
+<th>分页版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码段描述符</td>
+<td><code>set_segmdesc(ldt+0, finfo-&gt;size-1, (int)p, ...)</code></td>
+<td><code>set_segmdesc(ldt+0, 0xffffffff, 0, ...)</code></td>
+</tr>
+<tr>
+<td>数据段描述符</td>
+<td><code>set_segmdesc(ldt+1, segsiz-1, (int)q, ...)</code></td>
+<td><code>set_segmdesc(ldt+1, 0xffffffff, 0, ...)</code></td>
+</tr>
+<tr>
+<td><code>ds_base</code></td>
+<td><code>(int) q</code></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>段描述符全部平坦化</strong>（基址 0、限长 4GB），原来的&quot;每应用一对 LDT 段&quot;变成占位符——<strong>地址翻译的活儿全交给页表</strong>。同时 <code>task-&gt;ds_base = 0</code> 意味着 <code>hrb_api</code> 里那些 <code>(char *) ebx + ds_base</code> 的翻译退化成恒等操作（虚拟地址直接用）。</p>
+<h3 id="82-应用的地址空间">8.2 应用的地址空间</h3>
+<pre class="hljs"><code><div>每个应用看到的虚拟地址空间（互相隔离）
+┌──────────────────────────────┐ 0x00000000
+│  代码（.bin 文件映像）          │  ← map_range(VA 0x0, PA p, num_ptext)
+│  EIP 从 0x20 开始（跳过 32B 头）│     来自 memman_alloc_4k，物理地址任意
+├──────────────────────────────┤ 0x0000xxxx
+│         （未映射）             │  ← 访问会触发 #PF（INT 0E）
+├──────────────────────────────┤ 0x00100000
+│  .data / .rodata / .bss       │  ← map_range(VA 0x100000, PA q, num_pdata)
+│  ─────────────────────        │
+│  栈（从 _stack_top 向下）      │     ESP 来自文件头 [0x14]
+│  ─────────────────────        │
+│  堆（api_malloc 从这里切）     │
+├──────────────────────────────┤ 0x001xxxxx
+│         （未映射）             │
+├──────────────────────────────┤ 0xC0000000
+│  内核（共享，U/S = 0）         │  ← PDPT[3] 从主表复制
+│  ring 3 访问 → #PF            │     应用**无法**读写内核
+└──────────────────────────────┘ 0xFFFFFFFF
+</div></code></pre>
+<p><strong>为什么代码放 <code>0x0</code>、数据放 <code>0x100000</code>？</strong></p>
+<ul>
+<li>代码放 <code>0</code> 是为了让 <code>EIP = 0x20</code> 这个约定继续成立（<code>start_app(0x20, ...)</code> 和 32 字节文件头的关系，和段式版一致）。</li>
+<li>数据放 <code>0x100000</code>（1MB）是为了<strong>和代码分开</strong>：代码区只需要 <code>num_ptext</code> 页，数据区从 1MB 开始，中间留出近 1MB 的空隙。这样即使应用代码长大，也不会撞上数据区；而且 <code>0x100000</code> 这个数好记、便于调试。</li>
+<li>另外这也让 <code>linker.ld:51</code> 的 <code>.data 0x100000 : AT(_code_end)</code> 有了明确含义：<strong>VMA = 应用数据段的虚拟地址</strong>，LMA 仍在文件里代码之后。</li>
+</ul>
+<blockquote>
+<p>注意 <code>esp</code>（文件头 <code>0x14</code> = <code>_basic_stack_top</code>）在分页版里是<strong>绝对的虚拟地址</strong>：<code>linker.ld:81-82</code> 把 <code>_basic_stack_top = _stack_top - _data_start</code> 改成了 <code>_basic_stack_top = _stack_top</code>（因为 <code>.data</code> 的 VMA 已经是 <code>0x100000</code>，符号地址本身就是虚拟地址）。所以 ESP 落在 <code>0x100000 + 数据大小 + 栈大小</code> 附近，正好在数据映射区间内。</p>
+</blockquote>
+<h3 id="83-应用间隔离是怎么实现的">8.3 应用间隔离是怎么实现的</h3>
+<pre class="hljs"><code><div>任务 A 的页表                     任务 B 的页表
+┌──────────────────┐            ┌──────────────────┐
+│ [0] → PD → PT    │            │ [0] → PD → PT    │
+│   VA 0x000000 → 物理 0x400000  │   VA 0x000000 → 物理 0x800000  │
+│   VA 0x100000 → 物理 0x410000  │   VA 0x100000 → 物理 0x810000  │
+│ [3] → 内核 PD（共享，U/S=0）    │ [3] → 内核 PD（共享，U/S=0）    │
+└──────────────────┘            └──────────────────┘
+        ↑                                ↑
+      CR3=A 的 PDPT                   CR3=B 的 PDPT
+</div></code></pre>
+<p>同一个虚拟地址 <code>0x100000</code> 在两个任务里指向<strong>完全不同的物理页</strong>——这就是地址空间虚拟化的核心。任务 A 无论如何也访问不到任务 B 的内存，因为 A 的页表里根本没有映射到 B 的物理页。</p>
+<p><strong>这是段式版本做不到的</strong>：段式版里应用地址 = 段基址 + 偏移，两个应用的段基址不同但<strong>线性地址空间是同一个</strong>，保护完全依赖段限长。分页版则是在页表层面上做了硬隔离。</p>
+<hr>
+<h2 id="9-跨任务访问窗口缓冲区共享">9. 跨任务访问：窗口缓冲区共享</h2>
+<h3 id="91-问题">9.1 问题</h3>
+<p>应用的窗口缓冲区（<code>sht-&gt;buf</code>）是应用自己 <code>api_malloc</code> 出来的，位于<strong>应用自己的地址空间</strong>里（VA <code>0x100000</code> 附近）。但是：</p>
+<pre class="hljs"><code><div>sheet_refresh(sht, ...)    <span class="hljs-comment">/* 由主任务（桌面）调用 */</span>
+    └─→ sheet_refreshsub(...)
+            └─→ 直接读写 sht-&gt;buf[...]      ← 问题在这
+</div></code></pre>
+<p>刷新图层时，是<strong>主任务</strong>（<code>task_main</code>）在跑，它用的是<strong>自己的 CR3</strong>。而主任务的页表里没有映射应用 A 的缓冲区——直接解引用 <code>sht-&gt;buf</code> 会触发 #PF。</p>
+<h3 id="92-解决临时借对方的低端映射">9.2 解决：临时&quot;借&quot;对方的低端映射</h3>
+<pre class="hljs"><code><div><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TASK</span>* <span class="hljs-title">task</span> =</span> task_now();
+<span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TASK</span>* <span class="hljs-title">task1</span>;</span>
+task1 = sht-&gt;task;
+<span class="hljs-keyword">if</span> ((<span class="hljs-type">int</span>)task1 &amp;&amp; (task != task1) &amp;&amp; task == task_main &amp;&amp; ((<span class="hljs-type">int</span>)buf &lt; PAGE_OFFSET))
+{
+    <span class="hljs-built_in">memcpy</span>(VA(task-&gt;tss.cr3), VA(task1-&gt;tss.cr3), <span class="hljs-number">24</span>); <span class="hljs-comment">//复制三级页表前三个表项</span>
+
+    <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> cr3;
+    __asm__ <span class="hljs-title function_">volatile</span> <span class="hljs-params">(<span class="hljs-string">&quot;mov %%cr3, %%eax&quot;</span> : <span class="hljs-string">&quot;=a&quot;</span> (cr3))</span>;   <span class="hljs-comment">// 读当前 CR3</span>
+    <span class="hljs-comment">// 这里可以对cr3进行修改...</span>
+    __asm__ <span class="hljs-title function_">volatile</span> <span class="hljs-params">(<span class="hljs-string">&quot;mov %%eax, %%cr3&quot;</span> : : <span class="hljs-string">&quot;a&quot;</span> (cr3) : <span class="hljs-string">&quot;memory&quot;</span>)</span>;  <span class="hljs-comment">// 写回 = 刷 TLB</span>
+}
+</div></code></pre>
+<p>（<code>sheet.c:81-96</code>；<code>window.c:104-119</code> 是同样的代码）</p>
+<p>条件解读：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(int)task1</code></td>
+<td>这个图层确实属于某个任务（不是系统图层）</td>
+</tr>
+<tr>
+<td><code>task != task1</code></td>
+<td>不是自己画的</td>
+</tr>
+<tr>
+<td><code>task == task_main</code></td>
+<td><strong>只有主任务需要这么做</strong>（应用自己画自己的窗口不需要）</td>
+</tr>
+<tr>
+<td><code>(int)buf &lt; PAGE_OFFSET</code></td>
+<td>缓冲区地址在低 3GB → 是应用空间的缓冲区（内核缓冲区不需要借）</td>
+</tr>
+</tbody>
+</table>
+<p><code>memcpy(..., 24)</code> 里的 <strong>24 = 3 项 × 8 字节</strong>，正好是 PDPT 的前 3 项，覆盖 VA <code>0x00000000 ~ 0xBFFFFFFF</code>——也就是<strong>把对方的低 3GB 映射临时合并进自己的地址空间</strong>。</p>
+<pre class="hljs"><code><div>主任务页表（操作前）              主任务页表（操作后）
+┌──────────────────┐            ┌──────────────────┐
+│ [0] = 0  （空）   │            │ [0] = 应用A的PD ──┼─→ 现在能访问 A 的缓冲区了
+│ [1] = 0          │   ────→    │ [1] = 应用A的PD   │
+│ [2] = 0          │            │ [2] = 应用A的PD   │
+│ [3] = 内核 PD     │            │ [3] = 内核 PD     │
+└──────────────────┘            └──────────────────┘
+                                      ↓
+                              重载 CR3 → 刷新 TLB
+                              （否则新映射不生效）
+</div></code></pre>
+<h3 id="93-这套做法的代价">9.3 这套做法的代价</h3>
+<ol>
+<li><strong>主任务的地址空间被&quot;污染&quot;</strong>：一旦合并了某个应用的映射，它就一直在那里（没有还原代码），直到下次合并别的应用时被覆盖。</li>
+<li><strong>没有引用计数/同步</strong>：如果两个应用同时在刷窗口，可能互相覆盖对方的映射。</li>
+<li><strong><code>bootpack.c:295-300</code> 那处少了刷 TLB</strong>：</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-keyword">if</span> ((<span class="hljs-type">int</span>)task1 &amp;&amp; (task != task1) &amp;&amp; task == task_main)<span class="hljs-comment">//&amp;&amp; ((int)buf &lt; PAGE_OFFSET))</span>
+{
+    <span class="hljs-built_in">memcpy</span>(VA(task-&gt;tss.cr3), VA(task1-&gt;tss.cr3), <span class="hljs-number">24</span>); <span class="hljs-comment">//复制三级页表前三个表项</span>
+}
+<span class="hljs-comment">/* ← 这里没有重载 CR3！ */</span>
+</div></code></pre>
+<p>（<code>bootpack.c:295-300</code>）</p>
+<p><code>sheet.c</code> / <code>window.c</code> 两处都跟着重载了 CR3，<code>bootpack.c</code> 这处没有——<strong>新映射可能因为 TLB 里的旧表项而不生效</strong>。这大概是作者调试过程中漏掉的一处。</p>
+<hr>
+<h2 id="10-缺页异常处理">10. 缺页异常处理</h2>
+<h3 id="101-idt-门">10.1 IDT 门</h3>
+<pre class="hljs"><code><div>set_gatedesc(idt + <span class="hljs-number">0x05</span>, (<span class="hljs-type">int</span>)asm_inthandler05, <span class="hljs-number">2</span> * <span class="hljs-number">8</span>, AR_INTGATE32);  <span class="hljs-comment">/* BOUND */</span>
+set_gatedesc(idt + <span class="hljs-number">0x08</span>, (<span class="hljs-type">int</span>)asm_inthandler08, <span class="hljs-number">2</span> * <span class="hljs-number">8</span>, AR_INTGATE32);  <span class="hljs-comment">/* 双重故障 */</span>
+set_gatedesc(idt + <span class="hljs-number">0x0c</span>, (<span class="hljs-type">int</span>)asm_inthandler0c, <span class="hljs-number">2</span> * <span class="hljs-number">8</span>, AR_INTGATE32);  <span class="hljs-comment">/* 栈异常 */</span>
+set_gatedesc(idt + <span class="hljs-number">0x0d</span>, (<span class="hljs-type">int</span>)asm_inthandler0d, <span class="hljs-number">2</span> * <span class="hljs-number">8</span>, AR_INTGATE32);  <span class="hljs-comment">/* 一般保护 */</span>
+set_gatedesc(idt + <span class="hljs-number">0x0e</span>, (<span class="hljs-type">int</span>)asm_inthandler0e, <span class="hljs-number">2</span> * <span class="hljs-number">8</span>, AR_INTGATE32);  <span class="hljs-comment">/* 缺页 ← 新增 */</span>
+</div></code></pre>
+<p>（<code>dsctbl.c:27-33</code>）</p>
+<p>段式版只有 <code>0x0c / 0x0d / 0x20 / 0x21 / 0x2c / 0x40</code>，分页版<strong>新增了 0x05 / 0x08 / 0x0e</strong> 三个门。</p>
+<h3 id="102-处理函数">10.2 处理函数</h3>
+<pre class="hljs"><code><div><span class="hljs-type">int</span>* <span class="hljs-title function_">inthandler0e</span><span class="hljs-params">(<span class="hljs-type">int</span>* esp)</span>
+{
+    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TASK</span>* <span class="hljs-title">task</span> =</span> task_now();
+    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">CONSOLE</span>* <span class="hljs-title">cons</span> =</span> task-&gt;cons;
+    <span class="hljs-type">char</span> s[<span class="hljs-number">30</span>];
+    cons_putstr0(cons, <span class="hljs-string">&quot;\nINT 0e :\n page Exception.\n&quot;</span>);
+    <span class="hljs-built_in">sprintf</span>(s, <span class="hljs-string">&quot;EIP = %08X\n&quot;</span>, esp[<span class="hljs-number">11</span>]);
+    cons_putstr0(cons, s);
+    <span class="hljs-keyword">return</span> &amp;(task-&gt;tss.esp0);	<span class="hljs-comment">/* 異常終了させる */</span>
+}
+</div></code></pre>
+<p>（<code>console.c:712-721</code>）</p>
+<p>汇编入口 <code>asm_inthandler0e</code>（<code>naskfunc.S:245+</code>）拿到返回值后 <code>jne end_app</code> → 走和应用正常退出相同的路径：恢复内核栈、回到 <code>cmd_app</code>、应用被&quot;杀掉&quot;。</p>
+<p><strong>注意它做了什么、没做什么</strong>：</p>
+<pre class="hljs"><code><div>✅ 打印出错的 EIP，方便调试
+✅ 终止应用（不会让整个 OS 崩）
+❌ 不分析 CR2（出错地址）
+❌ 不检查错误码（是&quot;页不存在&quot;还是&quot;权限不足&quot;？）
+❌ 不从磁盘加载缺失的页（没有按需调页）
+❌ 不做页面置换（没有 swap）
+</div></code></pre>
+<p>所以这是一个**&quot;捕获并终止&quot;的兜底**，而不是真正的缺页处理。</p>
+<hr>
+<h2 id="11-与段式版本的对比">11. 与段式版本的对比</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>no_virtual_mem_ver</code></th>
+<th><code>virtual_mem_ver</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>地址翻译</strong></td>
+<td>纯段式（LDT 每应用一对段）</td>
+<td>段平坦化 + PAE 三级页表</td>
+</tr>
+<tr>
+<td><strong>内核代码段基址</strong></td>
+<td><code>0x280000</code>，限长 512KB</td>
+<td><code>0</code>，限长 4GB</td>
+</tr>
+<tr>
+<td><strong>内核运行地址</strong></td>
+<td>物理 <code>0x280000</code></td>
+<td>虚拟 <code>0xC0280000</code>（物理 <code>0x280000</code>）</td>
+</tr>
+<tr>
+<td><strong><code>-0x280000</code> 修正</strong></td>
+<td>5 处（IDT 门、3 处 EIP、idle）</td>
+<td>全部删除</td>
+</tr>
+<tr>
+<td><strong>应用代码段</strong></td>
+<td><code>base = p</code>（文件映像），限长 = 文件大小</td>
+<td><code>base = 0</code>，限长 4GB，VA 0 映射到 <code>p</code></td>
+</tr>
+<tr>
+<td><strong>应用数据段</strong></td>
+<td><code>base = q</code>，限长 = <code>segsiz</code></td>
+<td><code>base = 0</code>，限长 4GB，VA <code>0x100000</code> 映射到 <code>q</code></td>
+</tr>
+<tr>
+<td><strong><code>task-&gt;ds_base</code></strong></td>
+<td><code>(int) q</code>（需要 <code>+ds_base</code> 翻译）</td>
+<td><code>0</code>（翻译退化为恒等）</td>
+</tr>
+<tr>
+<td><strong>应用间隔离</strong></td>
+<td>靠段限长（同一条线性地址空间）</td>
+<td><strong>靠页表</strong>（各自的 PDPT，物理页不同）</td>
+</tr>
+<tr>
+<td><strong>内核保护</strong></td>
+<td>段限长</td>
+<td>内核页 U/S = 0，ring 3 访问即缺页</td>
+</tr>
+<tr>
+<td><strong><code>linker.ld</code> 数据段 VMA</strong></td>
+<td><code>.data 0x0</code></td>
+<td><code>.data 0x100000</code></td>
+</tr>
+<tr>
+<td><strong><code>_basic_stack_top</code></strong></td>
+<td><code>_stack_top - _data_start</code>（段内偏移）</td>
+<td><code>_stack_top</code>（绝对虚拟地址）</td>
+</tr>
+<tr>
+<td><strong>缺页异常</strong></td>
+<td>无处理（INT 0E 无门）</td>
+<td>INT 0E 打印 EIP + 终止应用</td>
+</tr>
+<tr>
+<td><strong>内存探测</strong></td>
+<td><code>memtest()</code> 动态探测</td>
+<td>硬编码 32MB</td>
+</tr>
+<tr>
+<td><strong>编译优化</strong></td>
+<td><code>-Os</code>（console.c 单独 <code>-O0</code>）</td>
+<td>全 <code>-O0</code></td>
+</tr>
+<tr>
+<td><strong>镜像内容</strong></td>
+<td>全部 ~30 个应用</td>
+<td>只装基础应用 + snake</td>
+</tr>
+<tr>
+<td><strong>调试支持</strong></td>
+<td><code>run</code> 带 <code>-d int,cpu_reset</code> 日志</td>
+<td>另有 <code>db_run:</code> 目标（<code>qemu -s -S</code> 配合 gdb）</td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong>段式版是&quot;能跑&quot;，分页版是&quot;跑在有隔离的地址空间上&quot;</strong>。</p>
+<hr>
+<h2 id="12-完整时序从加电到跑起第一个应用">12. 完整时序：从加电到跑起第一个应用</h2>
+<pre class="hljs"><code><div>① BIOS 加载引导扇区
+   ipl.S → 读 20 个柱面到 0x8200 → 跳转
+
+② asmhead.S（16 位实模式 → 32 位保护模式）
+   ├─ 取 VBE 模式信息，[VRAM] ← 显存**物理**基址
+   ├─ 关中断、开 A20、设 GDT
+   ├─ 进保护模式
+   ├─ 把 bootpack 从 0x8200 搬到 0x280000
+   ├─ ESP ← 0xC0310000   （此时还是物理地址，靠&quot;不用栈&quot;混过去）
+   │
+   ├─ setup_paging:
+   │   ├─ 清零 0x310000 起 16KB
+   │   ├─ PDPT[0] = pd_identity | 0x3      ← 恒等映射（引导用）
+   │   ├─ PDPT[3] = pd_kernel   | 0x3      ← 内核映射
+   │   ├─ pd_identity: 4 个 2MB 大页，映射物理 0~8MB
+   │   ├─ pd_kernel:   16 个 PDE → 16 张 PT
+   │   ├─ 填 8192 个 PTE：物理 0~32MB → VA 0xC0000000~0xC2000000
+   │   ├─ pd_kernel[16..31] → 16 张新 PT
+   │   ├─ 填 8192 个 PTE：显存物理基址~+32MB → VA 0xC2000000~0xC4000000
+   │   │
+   │   ├─ CR4.PAE = 1
+   │   ├─ CR3 = 0x310000
+   │   ├─ CR0.PG  = 1        ← 分页生效！
+   │   └─ 重载 CR3（刷 TLB）
+   │
+   └─ jmp 2*8:0xc0280000     ← 跳到高端内核
+
+③ bootpack.c main()（跑在 VA 0xC0280000）
+   ├─ 初始化 GDT/IDT（地址都是 0xC0xxxxxx）
+   ├─ memtotal = 32MB（硬编码）
+   ├─ memman_free(0xC0400000, 28MB)      ← 空闲池
+   ├─ init_palette / shtctl_init(binfo-&gt;vram = 0xC2000000)
+   ├─ task_init(memman)
+   │    └─ task_alloc() → 为 task_main 和 idle 各分配一张 PDPT
+   │                       （复制内核项，清空低 3GB）
+   ├─ 创建 console 任务 → 打开命令行窗口
+   └─ 主循环：处理键盘/鼠标/FIFO
+
+④ 用户在命令行输入应用名 → cmd_app()
+   ├─ p = memman_alloc_4k(finfo-&gt;size)       ← 分配代码区物理页
+   ├─ file_loadfile(...) → p
+   ├─ map_range(cr3, VA 0x0, PA(p), us=4, num_ptext)     ← 建代码映射
+   ├─ 校验 &quot;zhua&quot; 头
+   ├─ q = memman_alloc_4k(segsiz)            ← 分配数据区物理页
+   ├─ ds_base = 0
+   ├─ map_range(cr3, VA 0x100000, PA(q), us=4, num_pdata) ← 建数据映射
+   ├─ LDT 平坦化（base 0，limit 4G）
+   ├─ q[0..datsiz) = p[dathrb..)             ← 拷贝初始数据
+   └─ start_app(0x20, 4, esp, 12, &amp;tss.esp0)
+        └─ 压 SS/ESP/CS/EIP → retf → 跨特权级进入 ring 3
+             ├─ CS:EIP = 0x20（平坦段 → 虚拟地址 0x20）
+             ├─ SS:ESP = 应用数据段:esp（虚拟地址 0x1xxxxx）
+             └─ 页表已就位 → 每条指令都过三级页表翻译
+
+⑤ 应用运行
+   ├─ api_xxx() → int 0x40 → hrb_api
+   │    └─ 参数里的指针是**虚拟地址**，ds_base = 0 所以直接用
+   └─ api_end() → end_app → 恢复内核栈 → 回到 cmd_app
+        └─ memman_free_4k(p) / memman_free_4k(q)   ← 物理页回收
+</div></code></pre>
+<hr>
+<h2 id="13-局限与已知问题">13. 局限与已知问题</h2>
+<h3 id="131-这不是完整的虚拟内存">13.1 这不是&quot;完整的虚拟内存&quot;</h3>
+<p>严格说，它实现的是<strong>地址空间虚拟化</strong>（per-task address space / 隔离），<strong>不是</strong>通常意义上的虚拟内存：</p>
+<table>
+<thead>
+<tr>
+<th>虚拟内存的典型特征</th>
+<th>本实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按需调页（demand paging）</td>
+<td>❌ 应用加载时一次性 <code>map_range</code> 全部映射</td>
+</tr>
+<tr>
+<td>页面置换 / swap</td>
+<td>❌ 没有</td>
+</tr>
+<tr>
+<td>写时复制（COW）</td>
+<td>❌ 没有</td>
+</tr>
+<tr>
+<td>缺页时从磁盘补页</td>
+<td>❌ INT 0E 只打印 EIP 然后杀应用</td>
+</tr>
+<tr>
+<td>进程间共享内存</td>
+<td>⚠️ 只有&quot;窗口缓冲区借用&quot;这种 hack</td>
+</tr>
+</tbody>
+</table>
+<p>所以写文档/简历时，准确说法是**&quot;实现了页式地址空间虚拟化与任务间内存隔离&quot;**。</p>
+<h3 id="132-应用退出后页表项没清理">13.2 应用退出后页表项没清理</h3>
+<pre class="hljs"><code><div>start_app(<span class="hljs-number">0x20</span>, <span class="hljs-number">0</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>, esp, <span class="hljs-number">1</span> * <span class="hljs-number">8</span> + <span class="hljs-number">4</span>, &amp;(task-&gt;tss.esp0));
+
+<span class="hljs-comment">//清零三级页表前三项，不知道有没有用</span>
+<span class="hljs-comment">/*
+unsigned long tmp = task-&gt;tss.cr3;
+*((unsigned int*)(tmp + 0 * 8)) = 0;
+...
+*/</span>
+</div></code></pre>
+<p>（<code>console.c:407-419</code>，<strong>整段被注释掉了</strong>）</p>
+<p>后果：应用退出后，它的 PDPT 里还留着指向<strong>已释放物理页</strong>的映射。因为：</p>
+<ul>
+<li><code>map_range</code> 只在表项不存在时分配中间表，叶子表项是无条件覆盖的（§7.4③）；</li>
+<li>下次在同一控制台里跑另一个应用时，如果新应用更小，<strong>旧应用遗留的 PT 表项会保留</strong>；</li>
+<li>由于 LDT 已经是平坦 4GB，应用理论上可以访问那些 VA → 读到已释放的物理页（可能已经是别的应用/内核的数据）。</li>
+</ul>
+<p><strong>这是当前实现的一个真实缺陷</strong>。修法：在 <code>start_app</code> 返回后清零 PDPT 的前 3 项（作者已经写好了代码，只是注释着），或者干脆重新分配一张干净的 PDPT。</p>
+<h3 id="133-其他需要注意的点">13.3 其他需要注意的点</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>位置</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>合并 PDPT 后<strong>没刷 TLB</strong></td>
+<td><code>bootpack.c:295-300</code></td>
+<td>新映射可能不生效（<code>sheet.c</code>/<code>window.c</code> 都刷了）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>VGA 回退路径的 <code>[VRAM]</code> 约定不一致</td>
+<td><code>asmhead.S:110</code></td>
+<td>若 VBE 失败，显存窗口映射到错误位置（QEMU 下不触发）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>map_range</code> 声明里参数名写成 <code>pml4_pa</code></td>
+<td><code>bootpack.h:169</code></td>
+<td>命名笔误，实现是三级</td>
+</tr>
+<tr>
+<td>4</td>
+<td>恒等映射注释说 16MB、代码是 8MB</td>
+<td><code>asmhead.S:267</code></td>
+<td>注释有误</td>
+</tr>
+<tr>
+<td>5</td>
+<td>内存总量硬编码 32MB</td>
+<td><code>bootpack.c:71-76</code></td>
+<td>换 <code>-m</code> 参数会不一致</td>
+</tr>
+<tr>
+<td>6</td>
+<td>内核全 <code>-O0</code> 编译</td>
+<td><code>zhuang/Makefile:13,17</code></td>
+<td>调试期配置，性能非最优</td>
+</tr>
+<tr>
+<td>7</td>
+<td>镜像只装了部分应用</td>
+<td>根 <code>Makefile:95-127</code></td>
+<td>明显还在开发调试阶段</td>
+</tr>
+<tr>
+<td>8</td>
+<td>主任务地址空间被&quot;污染&quot;后不还原</td>
+<td><code>sheet.c:86</code></td>
+<td>长期运行可能积累错误映射</td>
+</tr>
+<tr>
+<td>9</td>
+<td>每个任务一张 PDPT + 若干 PD/PT</td>
+<td><code>mtask.c:147</code></td>
+<td>页表本身也吃内存（小应用约 16KB）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="134-版本关系推断未验证">13.4 版本关系（推断，未验证）</h3>
+<p>多处证据指向 <code>virtual_mem_ver</code> 是<strong>先行开发版</strong>，<code>no_virtual_mem_ver</code> 是<strong>拆分出来的回退版</strong>：</p>
+<ul>
+<li><code>no_virtual_mem_ver/zhuang/新建文本文档.txt</code> 里存着 virtual 版的 CR3 页表复制代码片段；</li>
+<li><code>no_virtual_mem_ver/apilib/api008.S</code> 的文件头偏移还是原书的（未随自己的新头部适配），而 <code>virtual_mem_ver</code> 的是对的；</li>
+<li><code>no_virtual_mem_ver</code> 的 <code>winhelo3</code> 把 <code>MEMORY_SIZE</code> 从 <code>40k</code> 改成了 <code>1024</code>（与它的 api008 缺陷叠加）；</li>
+<li><code>virtual_mem_ver</code> 带 <code>db_run:</code>（gdb 调试）目标、全 <code>-O0</code>。</li>
+</ul>
+<hr>
+<h2 id="14-关键代码索引">14. 关键代码索引</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>文件:行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>分页常量</strong></td>
+<td><code>zhuang/asmhead.S:24-38</code></td>
+</tr>
+<tr>
+<td>清零页表区</td>
+<td><code>zhuang/asmhead.S:234-241</code></td>
+</tr>
+<tr>
+<td>建 PDPT</td>
+<td><code>zhuang/asmhead.S:246-258</code></td>
+</tr>
+<tr>
+<td>恒等映射（2MB 大页）</td>
+<td><code>zhuang/asmhead.S:263-277</code></td>
+</tr>
+<tr>
+<td>内核 PDE</td>
+<td><code>zhuang/asmhead.S:299-311</code></td>
+</tr>
+<tr>
+<td>内核 PTE（32MB / 4KB 页）</td>
+<td><code>zhuang/asmhead.S:320-343</code></td>
+</tr>
+<tr>
+<td>显存窗口</td>
+<td><code>zhuang/asmhead.S:346-412</code></td>
+</tr>
+<tr>
+<td>开启分页（CR4/CR3/CR0）</td>
+<td><code>zhuang/asmhead.S:418-437</code></td>
+</tr>
+<tr>
+<td>跳转高端</td>
+<td><code>zhuang/asmhead.S:445-446</code></td>
+</tr>
+<tr>
+<td>GDT 平坦化</td>
+<td><code>zhuang/asmhead.S:461-464</code></td>
+</tr>
+<tr>
+<td><strong>VA/PA 宏</strong></td>
+<td><code>zhuang/bootpack.h:146-149</code></td>
+</tr>
+<tr>
+<td>高端地址定义</td>
+<td><code>zhuang/bootpack.h:13,14,99,101,153</code></td>
+</tr>
+<tr>
+<td><code>ADR_BOTPAK</code>/<code>LIMIT_BOTPAK</code></td>
+<td><code>zhuang/bootpack.h:104,106</code></td>
+</tr>
+<tr>
+<td><strong>每任务 PDPT</strong></td>
+<td><code>zhuang/mtask.c:147-160</code></td>
+</tr>
+<tr>
+<td><strong><code>map_range</code></strong></td>
+<td><code>zhuang/memory.c:162-220</code></td>
+</tr>
+<tr>
+<td>任务切换（farjmp）</td>
+<td><code>zhuang/mtask.c:201,222</code></td>
+</tr>
+<tr>
+<td><strong>应用映射 + 段平坦化</strong></td>
+<td><code>zhuang/console.c:377-401</code></td>
+</tr>
+<tr>
+<td>应用退出清理（被注释）</td>
+<td><code>zhuang/console.c:407-419</code></td>
+</tr>
+<tr>
+<td><strong>跨任务窗口共享</strong></td>
+<td><code>zhuang/sheet.c:81-96</code>、<code>window.c:104-119</code>、<code>bootpack.c:295-300</code></td>
+</tr>
+<tr>
+<td><strong>缺页处理</strong></td>
+<td><code>zhuang/console.c:712-721</code>、<code>naskfunc.S:245+</code></td>
+</tr>
+<tr>
+<td>IDT 门（05/08/0E）</td>
+<td><code>zhuang/dsctbl.c:27-33</code></td>
+</tr>
+<tr>
+<td>内存总量硬编码</td>
+<td><code>zhuang/bootpack.c:71-76</code></td>
+</tr>
+<tr>
+<td>内核链接地址</td>
+<td><code>zhuang/Makefile:71</code></td>
+</tr>
+<tr>
+<td><strong>应用 linker script</strong></td>
+<td><code>linker.ld:51,81-82</code></td>
+</tr>
+<tr>
+<td><strong>应用文件头读取</strong></td>
+<td><code>apilib/api008.S</code> / <code>api009.S</code> / <code>api010.S</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="附一页速查">附：一页速查</h2>
+<pre class="hljs"><code><div>虚拟地址的拆分（PAE 三级）
+    [31:30] PDPT  →  [29:21] PD  →  [20:12] PT  →  [11:0] 偏移
+
+页表项 8 字节 → 代码里到处是 2*index / +4
+
+本实现的虚拟地址地图
+    0x00000000  应用代码（私有）
+    0x00100000  应用数据/栈/堆（私有）
+    0xC0000000  内核（共享，U/S=0，ring3 不可访问）
+    0xC2000000  显存窗口（内核用）
+
+三个关键宏
+    VA(x) = x + 0xC0000000
+    PA(x) = x - 0xC0000000
+    物理 N ↔ 虚拟 0xC0000000 + N（恒等偏移，由 asmhead 建立）
+
+四步开启分页
+    CR4.PAE=1 → CR3=0x310000 → CR0.PG=1 → 重载 CR3
+
+地址空间隔离靠什么
+    每个任务一张 PDPT（4KB），[3] 复制内核项，[0..2] 清零
+    任务切换时 CPU 从 TSS.cr3 自动装载 CR3
+</div></code></pre>
+
+</body>
+</html>

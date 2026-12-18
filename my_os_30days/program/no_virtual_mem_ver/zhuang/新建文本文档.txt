@@ -1,0 +1,8 @@
+		struct TASK* task = task_now();
+		//memcpy(tmp, VA(task->tss.cr3), 24);
+		struct TASK* task1;
+		task1 = sht->task;
+		if ((int)task1 && (task != task1) && task == task_main)//&& ((int)buf < PAGE_OFFSET))
+		{
+			memcpy(VA(task->tss.cr3), VA(task1->tss.cr3), 24); //复制三级页表前三个表项   这里好像是物理地址噢
+		}
